@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  ray-dev:
+    image: ray-llm/base:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.base
+    container_name: ray-llm-dev
+    shm_size: "8gb"
+    environment:
+      - RAY_DISABLE_IMPORT_WARNING=1
+    volumes:
+      - ./:/workspace
+    working_dir: /workspace
+    tty: true

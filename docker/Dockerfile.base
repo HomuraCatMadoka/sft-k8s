@@ -1,0 +1,42 @@
+# 基础镜像：提供 Ray + PyTorch + Transformers 的统一运行环境
+# 该镜像为训练与推理镜像的共同父镜像，确保依赖一致
+ARG BASE_IMAGE=rayproject/ray:2.9.0-py310-gpu
+FROM ${BASE_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# 安装基础依赖
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        git \
+        build-essential \
+        wget \
+        curl \
+        ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# 安装 PyTorch + CUDA 11.8 以及常用深度学习依赖
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir \
+        torch==2.1.0+cu118 \
+        torchvision==0.16.0+cu118 \
+        torchaudio==2.1.0+cu118 \
+        --index-url https://download.pytorch.org/whl/cu118 && \
+    pip install --no-cache-dir \
+        transformers==4.36.2 \
+        datasets==2.16.1 \
+        peft==0.7.1 \
+        accelerate==0.25.0 \
+        bitsandbytes==0.42.0 \
+        ninja==1.11.1.1 \
+        uvicorn==0.24.0.post1 \
+        fastapi==0.105.0 \
+        rich==13.7.0
+
+WORKDIR /workspace
+COPY scripts/check_env.py /workspace/scripts/check_env.py
+
+# 默认进入 bash，方便开发调试
+ENTRYPOINT ["/bin/bash"]
